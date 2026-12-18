@@ -150,3 +150,54 @@ function Rules.rollDice(count, sides, mod)
         total = total + r
     end
     return total, rolls
+end
+
+local function roll3d6()
+    local t, r = Rules.rollDice(3, 6, 0)
+    return t, r
+end
+
+local function roll4d6DropLowest()
+    local _, r = Rules.rollDice(4, 6, 0)
+    table.sort(r)
+    return r[2] + r[3] + r[4], r
+end
+
+function Rules.rollAbilitySet(methodId)
+    local values = {}
+    local detail = {}
+
+    for i = 1, 6 do
+        if methodId == "3d6_order" or methodId == "3d6_arrange" then
+            local v = roll3d6()
+            values[i] = v
+            detail[i] = tostring(v)
+        elseif methodId == "4d6_drop" or methodId == "4d6_arrange" then
+            local v = roll4d6DropLowest()
+            values[i] = v
+            detail[i] = tostring(v)
+        elseif methodId == "3d6_best2" then
+            local a = roll3d6()
+            local b = roll3d6()
+            local best = math.max(a, b)
+            values[i] = best
+            detail[i] = string.format("%d(%d/%d)", best, a, b)
+        elseif methodId == "2d6_plus6" then
+            local v = Rules.rollDice(2, 6, 6)
+            values[i] = v
+            detail[i] = tostring(v)
+        else
+            local v = roll3d6()
+            values[i] = v
+            detail[i] = tostring(v)
+        end
+    end
+
+    if methodId == "3d6_arrange" or methodId == "4d6_arrange" then
+        table.sort(values, function(a, b) return a > b end)
+    end
+
+    return values, table.concat(detail, ", ")
+end
+
+return Rules
