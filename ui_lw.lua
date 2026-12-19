@@ -88,3 +88,25 @@ function UI.printShadow(text, x, y, col, limit, align)
     end
 end
 
+function UI.drawButton(r, label, mx, my, accent, active)
+    local hov = UI.hit(mx, my, r)
+    local fill = UI.PAL.card
+    local txtCol = UI.PAL.text
+    if accent == "gold" then
+        fill = hov and UI.PAL.goldHover or UI.PAL.gold
+        txtCol = UI.PAL.textDark
+    elseif accent == "emerald" then
+        fill = hov and { 0.42, 0.84, 0.56, 1 } or UI.PAL.emerald
+        txtCol = UI.PAL.textDark
+    elseif active then
+        fill = UI.PAL.gold
+        txtCol = UI.PAL.textDark
+    elseif hov then
+        fill = { 0.34, 0.36, 0.42, 1.0 }
+    end
+
+    UI.drawBevel(r.x, r.y, r.w, r.h, fill, active == true, UI.PAL.seam)
+    local fh = love.graphics.getFont():getHeight()
+    local ty = r.y + math.floor((r.h - fh) * 0.5)
+    love.graphics.setColor(txtCol)
+    love.graphics.printf(label, r.x + 4, ty, r.w - 8, "center")
