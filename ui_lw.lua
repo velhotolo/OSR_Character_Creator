@@ -65,3 +65,26 @@ function UI.drawPanel(r, title, fontHdr)
     UI.drawBevel(r.x, r.y, r.w, r.h, UI.PAL.panel, false, UI.PAL.seam)
     love.graphics.setColor(UI.PAL.gold)
     love.graphics.rectangle("fill", r.x + 2, r.y + 2, r.w - 4, 2)
+    if title then
+        local oldF = love.graphics.getFont()
+        if fontHdr then love.graphics.setFont(fontHdr) end
+        UI.printShadow(title, r.x + 12, r.y + 9, UI.PAL.gold)
+        love.graphics.setFont(oldF)
+    end
+end
+
+function UI.printShadow(text, x, y, col, limit, align)
+    text = tostring(text or "")
+    x, y = math.floor(x), math.floor(y)
+    love.graphics.setColor(0, 0, 0, 0.72)
+    if limit then
+        love.graphics.printf(text, x + 1, y + 1, limit, align or "left")
+        love.graphics.setColor(col or UI.PAL.text)
+        love.graphics.printf(text, x, y, limit, align or "left")
+    else
+        love.graphics.print(text, x + 1, y + 1)
+        love.graphics.setColor(col or UI.PAL.text)
+        love.graphics.print(text, x, y)
+    end
+end
+
