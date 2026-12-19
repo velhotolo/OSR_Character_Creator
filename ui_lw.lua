@@ -43,3 +43,25 @@ end
 function UI.drawBevel(x, y, w, h, fill, pressed, borderCol)
     x, y, w, h = math.floor(x), math.floor(y), math.floor(w), math.floor(h)
     love.graphics.setColor(fill)
+    love.graphics.rectangle("fill", x, y, w, h)
+
+    local hi = pressed and UI.PAL.bevelDark or UI.PAL.bevelLight
+    local lo = pressed and UI.PAL.bevelLight or UI.PAL.bevelDark
+    love.graphics.setLineWidth(1)
+    love.graphics.setColor(hi)
+    love.graphics.line(x + 0.5, y + 0.5, x + w - 0.5, y + 0.5)
+    love.graphics.line(x + 0.5, y + 0.5, x + 0.5, y + h - 0.5)
+    love.graphics.setColor(lo)
+    love.graphics.line(x + 0.5, y + h - 0.5, x + w - 0.5, y + h - 0.5)
+    love.graphics.line(x + w - 0.5, y + 0.5, x + w - 0.5, y + h - 0.5)
+
+    if borderCol then
+        love.graphics.setColor(borderCol)
+        love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1)
+    end
+end
+
+function UI.drawPanel(r, title, fontHdr)
+    UI.drawBevel(r.x, r.y, r.w, r.h, UI.PAL.panel, false, UI.PAL.seam)
+    love.graphics.setColor(UI.PAL.gold)
+    love.graphics.rectangle("fill", r.x + 2, r.y + 2, r.w - 4, 2)
