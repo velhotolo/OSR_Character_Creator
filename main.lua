@@ -58,3 +58,33 @@ end
 
 local hitboxes = {}
 local function addHit(r, fn)
+    hitboxes[#hitboxes + 1] = { r = r, fn = fn }
+end
+
+local function exportPDF()
+    local safe = (char.name or "character"):gsub("[^%w_%-]", "_"):gsub("_+", "_")
+    if safe == "" then safe = "character" end
+    local fname = safe .. "_ClassicSheet.pdf"
+    local ok, pathOrErr = PDF.generate(char, fname)
+    if ok then
+        showToast("PDF saved: " .. pathOrErr, 7.0)
+        if love.system and love.system.openURL then
+            pcall(love.system.openURL, "file://" .. pathOrErr)
+        end
+    else
+        showToast("PDF Error: " .. tostring(pathOrErr), 6.0)
+    end
+end
+
+function love.load()
+    love.keyboard.setKeyRepeat(true)
+    fontTitle = love.graphics.newFont(19)
+    fontHdr   = love.graphics.newFont(14)
+    fontBody  = love.graphics.newFont(15)
+    fontBig   = love.graphics.newFont(22)
+    fontSmall = love.graphics.newFont(12)
+end
+
+function love.update(dt)
+    scaleX = love.graphics.getWidth() / resW
+    scaleY = love.graphics.getHeight() / resH
