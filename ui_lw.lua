@@ -110,3 +110,26 @@ function UI.drawButton(r, label, mx, my, accent, active)
     local ty = r.y + math.floor((r.h - fh) * 0.5)
     love.graphics.setColor(txtCol)
     love.graphics.printf(label, r.x + 4, ty, r.w - 8, "center")
+end
+
+function UI.drawField(r, value, focused, mx, my, placeholder, align)
+    local hov = UI.hit(mx, my, r)
+    local border = focused and UI.PAL.gold or (hov and UI.PAL.cyan or UI.PAL.seam)
+    UI.drawBevel(r.x, r.y, r.w, r.h, UI.PAL.well, true, border)
+
+    local txt = tostring(value or "")
+    local isPlaceholder = (txt == "" and not focused and placeholder)
+    local show = isPlaceholder and placeholder or txt
+    if focused and (math.floor(love.timer.getTime() * 2) % 2 == 0) then
+        show = show .. "_"
+    end
+
+    local fh = love.graphics.getFont():getHeight()
+    local ty = r.y + math.floor((r.h - fh) * 0.5)
+    UI.setScaledScissor(r.x + 4, r.y + 2, math.max(1, r.w - 8), math.max(1, r.h - 4))
+    love.graphics.setColor(isPlaceholder and UI.PAL.textDim or UI.PAL.text)
+    love.graphics.printf(show, r.x + 6, ty, math.max(1, r.w - 12), align or "left")
+    love.graphics.setScissor()
+end
+
+return UI
