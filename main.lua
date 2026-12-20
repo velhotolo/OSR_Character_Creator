@@ -28,3 +28,33 @@ local char = {
     weapons = { "", "", "", "" },
     equipment = { "", "", "", "", "", "", "", "", "", "", "", "" },
     spells = { "", "", "", "", "", "", "", "", "", "", "", "" },
+    skills = { "", "", "", "", "", "", "", "", "", "", "", "" },
+    notes = { "", "", "", "", "", "" },
+}
+
+local rollMethodIdx = 1
+local activeRightTab = "equipment" -- "equipment", "spells", "skills", "notes"
+local focusedField = nil
+local diceLog = { "Dice Roller ready. Pick a method or die." }
+local toast = { text = "Old-School Character Forge ready — Export clean 2-page PDF anytime.", timer = 5.0 }
+
+local function showToast(msg, dur)
+    toast.text = tostring(msg or "")
+    toast.timer = dur or 4.5
+end
+
+local function logDice(msg)
+    table.insert(diceLog, 1, msg)
+    while #diceLog > 6 do table.remove(diceLog) end
+end
+
+local function popUTF8(s)
+    s = tostring(s or "")
+    if s == "" then return "" end
+    local ok, off = pcall(utf8.offset, s, -1)
+    if ok and off then return s:sub(1, off - 1) end
+    return s:sub(1, #s - 1)
+end
+
+local hitboxes = {}
+local function addHit(r, fn)
