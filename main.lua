@@ -88,3 +88,33 @@ end
 function love.update(dt)
     scaleX = love.graphics.getWidth() / resW
     scaleY = love.graphics.getHeight() / resH
+    UI.setScale(scaleX, scaleY)
+    if toast.timer > 0 then toast.timer = math.max(0, toast.timer - dt) end
+end
+
+function love.textinput(t)
+    if not focusedField then return end
+    local cur = tostring(focusedField.get() or "")
+    if focusedField.numeric then
+        if not t:match("^[%d%-]$") then return end
+    end
+    if focusedField.maxLen and #cur >= focusedField.maxLen then return end
+    focusedField.set(cur .. t)
+end
+
+function love.keypressed(key)
+    if focusedField then
+        if key == "backspace" then
+            focusedField.set(popUTF8(focusedField.get()))
+        elseif key == "return" or key == "kpenter" or key == "escape" then
+            focusedField = nil
+        end
+        return
+    end
+    if key == "escape" then love.event.quit() end
+end
+
+function love.mousepressed(x, y, button)
+    if button ~= 1 then return end
+    local mx, my = x / scaleX, y / scaleY
+    focusedField = nil
