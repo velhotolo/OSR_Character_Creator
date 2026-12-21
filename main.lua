@@ -208,3 +208,33 @@ function love.draw()
 
     -- Optional Skills Toggle (ON / OFF)
     love.graphics.setFont(fontSmall)
+    UI.printShadow("OPTIONAL RULE", 904, 22, UI.PAL.gold)
+    local rSkillsToggle = { x = 904, y = 40, w = 186, h = 34 }
+    love.graphics.setFont(fontSmall)
+    UI.drawButton(rSkillsToggle, char.useSkills and "SKILLS: ON (IN PDF)" or "SKILLS: OFF", mx, my, char.useSkills and "gold" or nil)
+    addHit(rSkillsToggle, function()
+        char.useSkills = not char.useSkills
+        if char.useSkills then
+            activeRightTab = "skills"
+            showToast("Optional General Skills enabled (will print on PDF Page 2).")
+        else
+            if activeRightTab == "skills" then activeRightTab = "equipment" end
+            showToast("Optional General Skills disabled (hidden from PDF).")
+        end
+    end)
+
+    -- Export PDF button
+    local rPDF = { x = resW - 246, y = 26, w = 218, h = 48 }
+    love.graphics.setFont(fontHdr)
+    UI.drawButton(rPDF, "[ EXPORT 2-PAGE PDF ]", mx, my, "emerald")
+    addHit(rPDF, exportPDF)
+
+    -- 2. LEFT COLUMN: ABILITIES + RULES CYCLOPEDIA DICE ROLLER
+    local rAbPanel = { x = 14, y = 102, w = 360, h = 344 }
+    UI.drawPanel(rAbPanel, "ABILITY SCORES (3 - 18)", fontHdr)
+
+    for i, ab in ipairs(Rules.ABILITIES) do
+        local ay = 138 + (i - 1) * 50
+        local val = tonumber(char.abilities[ab.key]) or 10
+        local mod = Rules.getModifier(val)
+
