@@ -118,3 +118,33 @@ function love.mousepressed(x, y, button)
     if button ~= 1 then return end
     local mx, my = x / scaleX, y / scaleY
     focusedField = nil
+    for i = #hitboxes, 1, -1 do
+        local hb = hitboxes[i]
+        if UI.hit(mx, my, hb.r) then
+            hb.fn()
+            return
+        end
+    end
+end
+
+function love.draw()
+    hitboxes = {}
+    scaleX = love.graphics.getWidth() / resW
+    scaleY = love.graphics.getHeight() / resH
+    UI.setScale(scaleX, scaleY)
+
+    love.graphics.scale(scaleX, scaleY)
+    love.graphics.clear(UI.PAL.bg)
+
+    local mx = love.mouse.getX() / scaleX
+    local my = love.mouse.getY() / scaleY
+
+    -- 1. TOP BAR (Identity + Optional Skills Toggle + Export PDF)
+    local rTop = { x = 14, y = 12, w = resW - 28, h = 76 }
+    UI.drawPanel(rTop, nil)
+
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("CHARACTER NAME", 28, 22, UI.PAL.gold)
+    local rName = { x = 28, y = 40, w = 205, h = 34 }
+    love.graphics.setFont(fontBody)
+    local fName = { id = "name", get = function() return char.name end, set = function(v) char.name = v end, maxLen = 28 }
