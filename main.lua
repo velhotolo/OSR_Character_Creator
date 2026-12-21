@@ -238,3 +238,33 @@ function love.draw()
         local val = tonumber(char.abilities[ab.key]) or 10
         local mod = Rules.getModifier(val)
 
+        UI.drawBevel(26, ay, 118, 40, UI.PAL.panelDark, false, UI.PAL.seam)
+        love.graphics.setFont(fontBody)
+        UI.printShadow(ab.key, 34, ay + 4, UI.PAL.gold)
+        love.graphics.setFont(fontSmall)
+        UI.printShadow(ab.name, 34, ay + 22, UI.PAL.textDim)
+
+        local rScore = { x = 152, y = ay, w = 78, h = 40 }
+        love.graphics.setFont(fontBig)
+        local fid = "ab_" .. ab.key
+        local fObj = { id = fid, numeric = true, maxLen = 2,
+            get = function() return char.abilities[ab.key] end,
+            set = function(v) char.abilities[ab.key] = v end }
+        UI.drawField(rScore, char.abilities[ab.key], focusedField and focusedField.id == fid, mx, my, "10", "center")
+        addHit(rScore, function() focusedField = fObj end)
+
+        local rMod = { x = 238, y = ay, w = 64, h = 40 }
+        UI.drawBevel(rMod.x, rMod.y, rMod.w, rMod.h, UI.PAL.well, true, UI.PAL.seam)
+        love.graphics.setFont(fontBody)
+        local mCol = mod > 0 and UI.PAL.emerald or (mod < 0 and UI.PAL.crimson or UI.PAL.textDim)
+        UI.printShadow(Rules.formatMod(mod), rMod.x, rMod.y + 10, mCol, rMod.w, "center")
+
+        if i < 6 then
+            local rSw = { x = 310, y = ay + 6, w = 50, h = 28 }
+            love.graphics.setFont(fontSmall)
+            UI.drawButton(rSw, "Swap", mx, my)
+            addHit(rSw, function()
+                local nextKey = Rules.ABILITIES[i + 1].key
+                char.abilities[ab.key], char.abilities[nextKey] = char.abilities[nextKey], char.abilities[ab.key]
+            end)
+        end
