@@ -178,3 +178,33 @@ function love.draw()
     local rLvlVal= { x = 587, y = 40, w = 42, h = 34 }
     local rLvlUp = { x = 632, y = 40, w = 30, h = 34 }
     love.graphics.setFont(fontBody)
+    UI.drawButton(rLvlDn, "-", mx, my)
+    UI.drawBevel(rLvlVal.x, rLvlVal.y, rLvlVal.w, rLvlVal.h, UI.PAL.well, true, UI.PAL.seam)
+    UI.printShadow(tostring(char.level), rLvlVal.x, rLvlVal.y + 8, UI.PAL.cyan, rLvlVal.w, "center")
+    UI.drawButton(rLvlUp, "+", mx, my)
+    addHit(rLvlDn, function() char.level = math.max(1, char.level - 1) end)
+    addHit(rLvlUp, function() char.level = math.min(20, char.level + 1) end)
+
+    -- Alignment cycler
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("ALIGNMENT", 674, 22, UI.PAL.gold)
+    local rAlign = { x = 674, y = 40, w = 108, h = 34 }
+    love.graphics.setFont(fontBody)
+    UI.drawButton(rAlign, char.alignment, mx, my)
+    addHit(rAlign, function()
+        local idx = 1
+        for i, a in ipairs(Rules.ALIGNMENTS) do if a == char.alignment then idx = i; break end end
+        char.alignment = Rules.ALIGNMENTS[(idx % #Rules.ALIGNMENTS) + 1]
+    end)
+
+    -- XP field
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("XP", 794, 22, UI.PAL.gold)
+    local rXP = { x = 794, y = 40, w = 96, h = 34 }
+    love.graphics.setFont(fontBody)
+    local fXP = { id = "xp", numeric = true, maxLen = 10, get = function() return char.xp end, set = function(v) char.xp = v end }
+    UI.drawField(rXP, char.xp, focusedField and focusedField.id == "xp", mx, my, "0", "center")
+    addHit(rXP, function() focusedField = fXP end)
+
+    -- Optional Skills Toggle (ON / OFF)
+    love.graphics.setFont(fontSmall)
