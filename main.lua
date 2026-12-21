@@ -148,3 +148,33 @@ function love.draw()
     local rName = { x = 28, y = 40, w = 205, h = 34 }
     love.graphics.setFont(fontBody)
     local fName = { id = "name", get = function() return char.name end, set = function(v) char.name = v end, maxLen = 28 }
+    UI.drawField(rName, char.name, focusedField and focusedField.id == "name", mx, my, "Name...")
+    addHit(rName, function() focusedField = fName end)
+
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("PLAYER", 245, 22, UI.PAL.gold)
+    local rPlayer = { x = 245, y = 40, w = 145, h = 34 }
+    love.graphics.setFont(fontBody)
+    local fPlayer = { id = "player", get = function() return char.player end, set = function(v) char.player = v end, maxLen = 22 }
+    UI.drawField(rPlayer, char.player, focusedField and focusedField.id == "player", mx, my, "Player...")
+    addHit(rPlayer, function() focusedField = fPlayer end)
+
+    -- Class cycler
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("CLASS", 402, 22, UI.PAL.gold)
+    local rClass = { x = 402, y = 40, w = 140, h = 34 }
+    love.graphics.setFont(fontBody)
+    UI.drawButton(rClass, char.classId, mx, my)
+    addHit(rClass, function()
+        local idx = 1
+        for i, c in ipairs(Rules.CLASSES) do if c.id == char.classId then idx = i; break end end
+        char.classId = Rules.CLASSES[(idx % #Rules.CLASSES) + 1].id
+    end)
+
+    -- Level - / +
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("LEVEL", 554, 22, UI.PAL.gold)
+    local rLvlDn = { x = 554, y = 40, w = 30, h = 34 }
+    local rLvlVal= { x = 587, y = 40, w = 42, h = 34 }
+    local rLvlUp = { x = 632, y = 40, w = 30, h = 34 }
+    love.graphics.setFont(fontBody)
