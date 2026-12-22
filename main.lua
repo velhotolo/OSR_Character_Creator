@@ -298,3 +298,33 @@ function love.draw()
     for i, sides in ipairs(diceTypes) do
         local dx = 26 + (i - 1) * 48
         local rd = { x = dx, y = 578, w = 44, h = 30 }
+        love.graphics.setFont(fontSmall)
+        UI.drawButton(rd, "d" .. sides, mx, my)
+        addHit(rd, function()
+            local res = Rules.rollDie(sides)
+            logDice(string.format("Rolled 1d%d -> %d", sides, res))
+        end)
+    end
+
+    -- Dice Log Well (Properly clipped with scaled scissor & wrapped to fit inside box)
+    local logRect = { x = 26, y = 616, w = 336, h = 108 }
+    UI.drawBevel(logRect.x, logRect.y, logRect.w, logRect.h, UI.PAL.well, true, UI.PAL.seam)
+    UI.setScaledScissor(logRect.x + 4, logRect.y + 4, logRect.w - 8, logRect.h - 8)
+    love.graphics.setFont(fontSmall)
+    local ly = logRect.y + 6
+    for i, line in ipairs(diceLog) do
+        local col = (i == 1) and UI.PAL.cyan or UI.PAL.textDim
+        local _, wrapped = fontSmall:getWrap(line, logRect.w - 16)
+        UI.printShadow(line, logRect.x + 8, ly, col, logRect.w - 16, "left")
+        ly = ly + math.max(1, #wrapped) * 16
+        if ly > logRect.y + logRect.h - 8 then break end
+    end
+    love.graphics.setScissor()
+
+    -- 3. CENTER COLUMN: THAC0, HP, AC & SAVES
+    local rMid = { x = 388, y = 102, w = 450, h = 634 }
+    UI.drawPanel(rMid, "COMBAT, THAC0, ARMOR & SAVES", fontHdr)
+
+    local autoThac0 = Rules.calcTHAC0(char.classId, char.level)
+    local hd = Rules.getClassHD(char.classId)
+    local dexMod = Rules.getModifier(char.abilities.DEX)
