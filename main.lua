@@ -328,3 +328,33 @@ function love.draw()
     local autoThac0 = Rules.calcTHAC0(char.classId, char.level)
     local hd = Rules.getClassHD(char.classId)
     local dexMod = Rules.getModifier(char.abilities.DEX)
+    local conMod = Rules.getModifier(char.abilities.CON)
+    local acBase = tonumber(char.acBase) or 9
+    local acArmor = tonumber(char.acArmorMod) or 0
+    local acTotal = acBase - acArmor - dexMod
+
+    UI.drawBevel(402, 138, 204, 86, UI.PAL.panelDark, false, UI.PAL.seam)
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("THAC0 (AUTO: " .. autoThac0 .. ")", 412, 146, UI.PAL.gold)
+    local rThac = { x = 412, y = 166, w = 184, h = 44 }
+    love.graphics.setFont(fontBig)
+    local fThac = { id = "thac0", numeric = true, maxLen = 2, get = function() return char.thac0Override end, set = function(v) char.thac0Override = v end }
+    UI.drawField(rThac, char.thac0Override, focusedField and focusedField.id == "thac0", mx, my, tostring(autoThac0), "center")
+    addHit(rThac, function() focusedField = fThac end)
+
+    UI.drawBevel(618, 138, 206, 86, UI.PAL.panelDark, false, UI.PAL.seam)
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("HIT POINTS (d" .. hd .. " / CON " .. Rules.formatMod(conMod) .. ")", 628, 146, UI.PAL.gold)
+    local rHP = { x = 628, y = 166, w = 96, h = 44 }
+    love.graphics.setFont(fontBig)
+    local fHP = { id = "hp", numeric = true, maxLen = 3, get = function() return char.hp end, set = function(v) char.hp = v end }
+    UI.drawField(rHP, char.hp, focusedField and focusedField.id == "hp", mx, my, "8", "center")
+    addHit(rHP, function() focusedField = fHP end)
+
+    local rRollHP = { x = 732, y = 166, w = 82, h = 44 }
+    love.graphics.setFont(fontSmall)
+    UI.drawButton(rRollHP, "Roll HP", mx, my, "gold")
+    addHit(rRollHP, function()
+        local total = 0
+        for _ = 1, char.level do
+            total = total + math.max(1, Rules.rollDie(hd) + conMod)
