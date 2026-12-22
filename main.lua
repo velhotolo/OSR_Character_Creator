@@ -268,3 +268,33 @@ function love.draw()
                 char.abilities[ab.key], char.abilities[nextKey] = char.abilities[nextKey], char.abilities[ab.key]
             end)
         end
+    end
+
+    -- DICE ROLLER PANEL (Bottom-Left)
+    local rDice = { x = 14, y = 458, w = 360, h = 278 }
+    UI.drawPanel(rDice, "RULES CYCLOPEDIA DICE ROLLER", fontHdr)
+
+    local method = Rules.ROLL_METHODS[rollMethodIdx]
+    local rMeth = { x = 26, y = 492, w = 336, h = 32 }
+    love.graphics.setFont(fontSmall)
+    UI.drawButton(rMeth, "Method: " .. method.label, mx, my)
+    addHit(rMeth, function()
+        rollMethodIdx = (rollMethodIdx % #Rules.ROLL_METHODS) + 1
+    end)
+
+    local rRollAll = { x = 26, y = 532, w = 336, h = 36 }
+    love.graphics.setFont(fontHdr)
+    UI.drawButton(rRollAll, "[ ROLL ALL 6 ABILITIES ]", mx, my, "gold")
+    addHit(rRollAll, function()
+        local vals, detail = Rules.rollAbilitySet(method.id)
+        for i, ab in ipairs(Rules.ABILITIES) do
+            char.abilities[ab.key] = tostring(vals[i])
+        end
+        logDice(method.label .. " -> " .. detail)
+        showToast("Rolled abilities using " .. method.label)
+    end)
+
+    local diceTypes = { 4, 6, 8, 10, 12, 20, 100 }
+    for i, sides in ipairs(diceTypes) do
+        local dx = 26 + (i - 1) * 48
+        local rd = { x = dx, y = 578, w = 44, h = 30 }
