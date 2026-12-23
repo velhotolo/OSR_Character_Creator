@@ -358,3 +358,33 @@ function love.draw()
         local total = 0
         for _ = 1, char.level do
             total = total + math.max(1, Rules.rollDie(hd) + conMod)
+        end
+        char.hp = tostring(total)
+        logDice(string.format("Rolled %dd%d (%s/lvl) -> %d HP", char.level, hd, Rules.formatMod(conMod), total))
+    end)
+
+    UI.drawBevel(402, 238, 422, 128, UI.PAL.panelDark, false, UI.PAL.seam)
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("ARMOR CLASS (DESCENDING) — SET YOUR OWN GEAR BONUS", 412, 246, UI.PAL.gold)
+
+    UI.printShadow("BASE AC", 412, 268, UI.PAL.textDim)
+    local rAcBase = { x = 412, y = 284, w = 78, h = 34 }
+    love.graphics.setFont(fontBody)
+    local fAcBase = { id = "acBase", numeric = true, maxLen = 2, get = function() return char.acBase end, set = function(v) char.acBase = v end }
+    UI.drawField(rAcBase, char.acBase, focusedField and focusedField.id == "acBase", mx, my, "9", "center")
+    addHit(rAcBase, function() focusedField = fAcBase end)
+
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("ARMOR/SHIELD BONUS", 502, 268, UI.PAL.textDim)
+    local rAcArm = { x = 502, y = 284, w = 128, h = 34 }
+    love.graphics.setFont(fontBody)
+    local fAcArm = { id = "acArm", numeric = true, maxLen = 2, get = function() return char.acArmorMod end, set = function(v) char.acArmorMod = v end }
+    UI.drawField(rAcArm, char.acArmorMod, focusedField and focusedField.id == "acArm", mx, my, "0", "center")
+    addHit(rAcArm, function() focusedField = fAcArm end)
+
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("FINAL AC (w/ DEX " .. Rules.formatMod(-dexMod) .. ")", 644, 268, UI.PAL.cyan)
+    UI.drawBevel(644, 284, 168, 34, UI.PAL.well, true, UI.PAL.cyan)
+    love.graphics.setFont(fontBig)
+    UI.printShadow(tostring(acTotal), 644, 288, UI.PAL.cyan, 168, "center")
+
