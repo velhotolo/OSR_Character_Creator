@@ -418,3 +418,33 @@ function love.draw()
     love.graphics.setFont(fontSmall)
     UI.printShadow("WEAPONS & ATTACKS (EMPTY SLOTS = BLANK LINES ON PDF)", 412, 516, UI.PAL.gold)
     for i = 1, 4 do
+        local wy = 540 + (i - 1) * 42
+        local rw = { x = 412, y = wy, w = 400, h = 34 }
+        love.graphics.setFont(fontBody)
+        local fid = "wp_" .. i
+        local fObj = { id = fid, maxLen = 46, get = function() return char.weapons[i] end, set = function(v) char.weapons[i] = v end }
+        UI.drawField(rw, char.weapons[i], focusedField and focusedField.id == fid, mx, my, "Weapon " .. i .. " (e.g. Longsword — 1d8)...")
+        addHit(rw, function() focusedField = fObj end)
+    end
+
+    -- 4. RIGHT COLUMN: TABBED EQUIPMENT / SPELLS / OPTIONAL SKILLS / NOTES
+    local rRight = { x = 852, y = 102, w = 494, h = 634 }
+    UI.drawPanel(rRight, nil)
+
+    local tabDefs = {
+        { id = "equipment", label = "EQUIPMENT" },
+        { id = "spells",    label = "SPELLS" },
+        { id = "skills",    label = char.useSkills and "SKILLS (ON)" or "SKILLS (OFF)" },
+        { id = "notes",     label = "NOTES" },
+    }
+    for i, td in ipairs(tabDefs) do
+        local rt = { x = 864 + (i - 1) * 119, y = 114, w = 113, h = 32 }
+        love.graphics.setFont(fontSmall)
+        UI.drawButton(rt, td.label, mx, my, nil, activeRightTab == td.id)
+        addHit(rt, function() activeRightTab = td.id end)
+    end
+
+    love.graphics.setFont(fontSmall)
+    local hintTxt = (activeRightTab == "skills" and not char.useSkills)
+        and "Skills are currently OFF — click [SKILLS: OFF] above to include them in the PDF."
+        or "Leave rows blank to print clean handwriting lines on Page 2 of the PDF."
