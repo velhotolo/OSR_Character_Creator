@@ -388,3 +388,33 @@ function love.draw()
     love.graphics.setFont(fontBig)
     UI.printShadow(tostring(acTotal), 644, 288, UI.PAL.cyan, 168, "center")
 
+    local rArmNote = { x = 412, y = 326, w = 400, h = 30 }
+    love.graphics.setFont(fontSmall)
+    local fArmNote = { id = "armNote", maxLen = 46, get = function() return char.armorNote end, set = function(v) char.armorNote = v end }
+    UI.drawField(rArmNote, char.armorNote, focusedField and focusedField.id == "armNote", mx, my, "Armor / Shield description (optional, blank = line on PDF)...")
+    addHit(rArmNote, function() focusedField = fArmNote end)
+
+    UI.drawBevel(402, 380, 422, 114, UI.PAL.panelDark, false, UI.PAL.seam)
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("SAVING THROWS (" .. char.classId:upper() .. " LVL " .. char.level .. ")", 412, 388, UI.PAL.gold)
+    local saves = Rules.calcSaves(char.classId, char.level)
+    local svList = {
+        { "Death",  saves.death },
+        { "Wands",  saves.wands },
+        { "Para.",  saves.para  },
+        { "Breath", saves.breath},
+        { "Spells", saves.spells},
+    }
+    for i, sv in ipairs(svList) do
+        local sx = 412 + (i - 1) * 81
+        UI.drawBevel(sx, 410, 76, 72, UI.PAL.well, true, UI.PAL.seam)
+        love.graphics.setFont(fontBig)
+        UI.printShadow(tostring(sv[2]), sx, 422, UI.PAL.text, 76, "center")
+        love.graphics.setFont(fontSmall)
+        UI.printShadow(sv[1], sx, 456, UI.PAL.textDim, 76, "center")
+    end
+
+    UI.drawBevel(402, 508, 422, 214, UI.PAL.panelDark, false, UI.PAL.seam)
+    love.graphics.setFont(fontSmall)
+    UI.printShadow("WEAPONS & ATTACKS (EMPTY SLOTS = BLANK LINES ON PDF)", 412, 516, UI.PAL.gold)
+    for i = 1, 4 do
