@@ -448,3 +448,33 @@ function love.draw()
     local hintTxt = (activeRightTab == "skills" and not char.useSkills)
         and "Skills are currently OFF — click [SKILLS: OFF] above to include them in the PDF."
         or "Leave rows blank to print clean handwriting lines on Page 2 of the PDF."
+    UI.printShadow(hintTxt, 866, 154, (activeRightTab == "skills" and not char.useSkills) and UI.PAL.gold or UI.PAL.textDim)
+
+    local list = char[activeRightTab]
+    local maxVisible = math.min(#list, 12)
+    for i = 1, maxVisible do
+        local ry = 178 + (i - 1) * 44
+        local rRow = { x = 864, y = ry, w = 470, h = 36 }
+        love.graphics.setFont(fontBody)
+        local fid = activeRightTab .. "_" .. i
+        local fObj = { id = fid, maxLen = 54, get = function() return list[i] end, set = function(v) list[i] = v end }
+        local ph
+        if activeRightTab == "spells" then
+            ph = "Spell slot " .. i .. " (Level / Name / Notes)..."
+        elseif activeRightTab == "skills" then
+            ph = "General Skill " .. i .. " (Name / Stat / Target)..."
+        elseif activeRightTab == "equipment" then
+            ph = "Gear item " .. i .. "..."
+        else
+            ph = "Note / Ability " .. i .. "..."
+        end
+        UI.drawField(rRow, list[i], focusedField and focusedField.id == fid, mx, my, ph)
+        addHit(rRow, function() focusedField = fObj end)
+    end
+
+    -- 5. BOTTOM STATUS BAR
+    UI.drawBevel(0, resH - 30, resW, 30, UI.PAL.panelDark, false, UI.PAL.seam)
+    love.graphics.setFont(fontSmall)
+    UI.printShadow(toast.text, 16, resH - 22, UI.PAL.gold)
+    UI.printShadow("Old-School Character Forge | LightWave / Wizardry Edition", resW - 360, resH - 22, UI.PAL.textDim, 344, "right")
+end
